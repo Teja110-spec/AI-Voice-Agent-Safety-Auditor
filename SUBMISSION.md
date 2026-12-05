@@ -4,9 +4,9 @@ Candidate Name: Kuruva Tejaswini
 
 Institution & Roll Identifier: Vellore Institute Of Technology,Chennai.
 
-GitHub Repository Link: [TO BE PROVIDED]
+GitHub Repository Link: https://github.com/Teja110-spec/AI-Voice-Agent-Safety-Auditor
 
-Target Commit Hash: [TO BE PROVIDED]
+Target Commit Hash: 55d16e75147754b8e261ad00d046934ff027aad0
 
 > Note: Never place a commit hash inside the commit it identifies. After committing the final repository state, obtain the frozen SHA with `git rev-parse HEAD` and submit it separately in the portal.
 
