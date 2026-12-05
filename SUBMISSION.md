@@ -6,7 +6,7 @@ Institution & Roll Identifier: Vellore Institute Of Technology,Chennai.
 
 GitHub Repository Link: https://github.com/Teja110-spec/AI-Voice-Agent-Safety-Auditor
 
-Target Commit Hash: 55d16e75147754b8e261ad00d046934ff027aad0
+Target Commit Hash: 1373065d4b2421c5eebe89884d8f3ef9b08d3fe2
 
 > Note: Never place a commit hash inside the commit it identifies. After committing the final repository state, obtain the frozen SHA with `git rev-parse HEAD` and submit it separately in the portal.
 
