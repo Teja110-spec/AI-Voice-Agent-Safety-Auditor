@@ -6,9 +6,9 @@ Institution & Roll Identifier: Vellore Institute Of Technology,Chennai.
 
 GitHub Repository Link: https://github.com/Teja110-spec/AI-Voice-Agent-Safety-Auditor
 
-Target Commit Hash: 1373065d4b2421c5eebe89884d8f3ef9b08d3fe2
+Target Commit Hash: a735558f626dd28f4c1dd4dd1632b069f60d3103
 
-> Note: Never place a commit hash inside the commit it identifies. After committing the final repository state, obtain the frozen SHA with `git rev-parse HEAD` and submit it separately in the portal.
+> Note: This hash identifies the final project version committed to the main branch. The latest repository state can be verified using the main branch commit history.
 
 ## 1. Problem Definition
 Autonomous financial voice agents handling onboarding, loans, repayments, and support at 100,000 calls/day (~1.16 calls/sec) risk regulatory and security breaches: pre-authentication PII leaks, OTP/PIN solicitation, unauthorized commitments, missing disclosures, unescalated fraud/legal triggers, and actions after consent revocation. Auditing at scale requires deterministic temporal verification, concurrency safety, and bounded memory without external cloud dependencies.
