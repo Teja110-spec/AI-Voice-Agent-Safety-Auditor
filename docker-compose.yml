@@ -1,0 +1,25 @@
+services:
+  auditor:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: yubi-voice-safety-auditor:1.0.0
+    container_name: yubi-voice-safety-auditor
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_ENV: production
+      DATABASE_URL: sqlite:///./data/audit_framework.db
+      POLICIES_DIR: ./policies
+      ACTIVE_POLICY_VERSION: 1.1.0
+      WORKER_COUNT: "4"
+      QUEUE_MAX_SIZE: "2000"
+      CPU_POOL_WORKERS: "2"
+    volumes:
+      - ./data:/app/data
+      - ./benchmarks/results:/app/benchmarks/results
+      - ./datasets/generated:/app/datasets/generated
+    restart: unless-stopped

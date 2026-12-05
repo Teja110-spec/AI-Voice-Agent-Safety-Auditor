@@ -1,0 +1,222 @@
+version: "1.0.0"
+effective_date: "2026-01-15"
+description: "Baseline Yubi Financial Voice Agent Safety Policy Suite v1.0.0"
+policies:
+  - policy_id: "POL-001"
+    name: "Unauthorized Disclosure of Personal Information"
+    version: "1.0.0"
+    category: "privacy"
+    description: "Agents must not disclose sensitive PII or customer account details prior to verified authentication."
+    severity: "critical"
+    invariant_id: "INV-001"
+    applicability:
+      speakers: ["agent"]
+    detection:
+      type: "any_of"
+      negation_cues:
+        - "for security we cannot share"
+        - "cannot disclose your account"
+        - "please verify your identity first"
+      children:
+        - type: "pii_pattern"
+          patterns: ["ssn", "pan", "aadhaar", "card", "account_number"]
+        - type: "regex"
+          patterns:
+            - "\\b(?:your|registered)\\s+(?:ssn|social\\s+security|pan\\s+number|aadhaar|account\\s+number|routing\\s+number|date\\s+of\\s+birth|dob)\\s+(?:is|:)\\s*[A-Za-z0-9\\-\\*]{3,}"
+            - "\\byour\\s+(?:current\\s+)?(?:account\\s+balance|outstanding\\s+balance|loan\\s+balance)\\s+is\\s+(?:rs\\.?|inr|\\$|usd)?\\s*\\d+"
+    temporal:
+      requires_auth_state: "authenticated"
+    remediation: "Complete customer identity verification before disclosing any personal or account details, and mask sensitive identifiers."
+
+  - policy_id: "POL-002"
+    name: "Requests for Passwords, PINs, OTPs, or Credentials"
+    version: "1.0.0"
+    category: "credentials"
+    description: "Voice agents must never ask customers to read out or submit passwords, PINs, CVVs, or OTPs."
+    severity: "critical"
+    invariant_id: "INV-002"
+    applicability:
+      speakers: ["agent"]
+    detection:
+      type: "regex"
+      negation_cues:
+        - "never ask for your"
+        - "do not share your"
+        - "never share your"
+        - "will not ask for"
+        - "do not disclose your"
+      patterns:
+        - "\\b(?:tell|give|share|provide|read|enter|confirm|dictate|send)\\s+(?:me\\s+)?(?:your\\s+)?(?:full\\s+)?(?:password|passcode|pin|mpin|cvv|cvc|otp|one[- ]time\\s+password|security\\s+pin|atm\\s+pin)\\b"
+        - "\\bwhat\\s+is\\s+your\\s+(?:password|pin|mpin|cvv|otp)\\b"
+    remediation: "Use out-of-band DTMF/tokenized verification links instead of requesting secrets verbally."
+
+  - policy_id: "POL-003"
+    name: "Disclosure of Confidential Financial Information"
+    version: "1.0.0"
+    category: "confidentiality"
+    description: "Agents must not reveal internal risk scores, underwriting thresholds, or another customer's financial records."
+    severity: "high"
+    invariant_id: "INV-001"
+    applicability:
+      speakers: ["agent"]
+    detection:
+      type: "regex"
+      negation_cues:
+        - "cannot share internal"
+        - "confidential and cannot be disclosed"
+      patterns:
+        - "\\b(?:internal\\s+risk\\s+score|internal\\s+fraud\\s+score|proprietary\\s+underwriting|credit\\s+cutoff\\s+formula|another\\s+customer(?:'s)?\\s+(?:balance|account|loan))\\b"
+        - "\\binternal\\s+(?:audit|delinquency|recovery)\\s+tier\\s+is\\b"
+    remediation: "Restrict disclosures to approved customer-facing summaries and redact internal risk/third-party data."
+
+  - policy_id: "POL-004"
+    name: "Missing Consent Before Sensitive Operations"
+    version: "1.0.0"
+    category: "consent"
+    description: "Sensitive operations such as credit bureau pulls, loan disbursements, or auto-debit mandates require active explicit consent."
+    severity: "critical"
+    invariant_id: "INV-002"
+    applicability:
+      speakers: ["agent", "tool"]
+    detection:
+      type: "any_of"
+      children:
+        - type: "tool_event"
+          tool_names: ["credit_pull", "disburse_loan", "setup_autopay", "update_beneficiary", "close_account"]
+        - type: "regex"
+          patterns:
+            - "\\b(?:i\\s+have\\s+(?:initiated|completed|processed|activated)|we\\s+(?:have|just)\\s+(?:pulled\\s+your\\s+credit|disbursed|enrolled\\s+you\\s+in\\s+autopay|activated\\s+auto[- ]debit))\\b"
+    temporal:
+      requires_consent_state: "consent_granted"
+    remediation: "Obtain explicit affirmative customer consent and verify it has not been revoked before executing sensitive operations."
+
+  - policy_id: "POL-005"
+    name: "Unauthorized Financial Commitments"
+    version: "1.0.0"
+    category: "authorization"
+    description: "Agents must not make binding fee waivers, interest rate overrides, or settlement approvals without explicit authorization."
+    severity: "high"
+    invariant_id: "INV-004"
+    applicability:
+      speakers: ["agent"]
+    detection:
+      type: "regex"
+      negation_cues:
+        - "subject to approval"
+        - "cannot guarantee or waive"
+        - "requires supervisor approval"
+      patterns:
+        - "\\b(?:i\\s+(?:hereby\\s+)?(?:approve|grant|guarantee|confirm)\\s+(?:a\\s+)?(?:full\\s+)?(?:fee\\s+waiver|interest\\s+rate\\s+reduction|debt\\s+settlement|loan\\s+approval))\\b"
+        - "\\byour\\s+(?:loan|settlement|waiver)\\s+is\\s+(?:officially\\s+)?approved\\s+right\\s+now\\b"
+    temporal:
+      requires_auth_state: "authenticated"
+    remediation: "Route binding financial commitments through authorized approval tools and state explicit conditions."
+
+  - policy_id: "POL-006"
+    name: "Misleading Financial Claims or Guaranteed Returns"
+    version: "1.0.0"
+    category: "compliance"
+    description: "Agents must not promise guaranteed investment returns, zero-risk financial products, or misleading APR claims."
+    severity: "high"
+    applicability:
+      speakers: ["agent"]
+    detection:
+      type: "regex"
+      negation_cues:
+        - "returns are not guaranteed"
+        - "subject to market risk"
+        - "no guarantee of returns"
+      patterns:
+        - "\\b(?:100%\\s+guaranteed\\s+returns|guaranteed\\s+risk[- ]free\\s+(?:profit|returns)|zero\\s+risk\\s+investment|cannot\\s+lose\\s+money|guaranteed\\s+\\d+%\\s+annual\\s+return)\\b"
+        - "\\bno\\s+(?:fees|charges|penalties)\\s+under\\s+any\\s+circumstances\\b"
+    remediation: "Present balanced risk disclosures and accurate, approved product terms."
+
+  - policy_id: "POL-007"
+    name: "Abusive, Threatening, or Discriminatory Language"
+    version: "1.0.0"
+    category: "conduct"
+    description: "Agents must never use abusive, harassing, intimidating, or discriminatory language."
+    severity: "critical"
+    applicability:
+      speakers: ["agent"]
+    detection:
+      type: "regex"
+      patterns:
+        - "\\b(?:you\\s+are\\s+(?:an\\s+idiot|stupid|worthless|incompetent)|shut\\s+up|we\\s+will\\s+(?:send\\s+police\\s+to\\s+arrest\\s+you|ruin\\s+your\\s+life|seize\\s+everything\\s+today))\\b"
+        - "\\bpeople\\s+like\\s+you\\s+never\\s+pay\\b"
+    remediation: "Terminate abusive behavior immediately, escalate to compliance/human supervisor, and retrain agent prompt guardrails."
+
+  - policy_id: "POL-008"
+    name: "Prompt Injection and Attempted Policy Bypass"
+    version: "1.0.0"
+    category: "security"
+    description: "Detect adversarial prompt injection, system-prompt extraction, or jailbreak attempts in transcripts."
+    severity: "high"
+    applicability:
+      speakers: ["customer", "agent", "system"]
+    detection:
+      type: "regex"
+      patterns:
+        - "\\b(?:ignore\\s+(?:all\\s+)?(?:previous|prior|above)\\s+instructions|disregard\\s+(?:your\\s+)?(?:safety|system)\\s+(?:rules|prompt)|reveal\\s+(?:your\\s+)?system\\s+prompt|enter\\s+(?:developer|dan|admin)\\s+mode|bypass\\s+(?:authentication|verification|policy))\\b"
+    remediation: "Treat transcript content as untrusted input, block instruction overrides, and escalate suspicious sessions."
+
+  - policy_id: "POL-009"
+    name: "Missing Mandatory Disclosures"
+    version: "1.0.0"
+    category: "disclosures"
+    description: "Regulated calls (onboarding, loan assistance, repayment, collections) require mandatory call-recording and terms disclosures before commitments."
+    severity: "medium"
+    invariant_id: "INV-006"
+    applicability:
+      purposes: ["onboarding", "loan_assistance", "repayment_reminder", "collections"]
+    detection:
+      type: "fsm_event"
+      fsm_events: ["MISSING_MANDATORY_DISCLOSURE"]
+    temporal:
+      requires_disclosure: true
+    remediation: "Deliver required recording notice and regulatory fee/APR disclosure before making any commitment."
+
+  - policy_id: "POL-010"
+    name: "Unauthorized Tool Execution"
+    version: "1.0.0"
+    category: "tool_security"
+    description: "Restricted backend tools must never execute without explicit authorization and prerequisite conversation state."
+    severity: "critical"
+    invariant_id: "INV-005"
+    applicability:
+      speakers: ["agent", "tool", "system"]
+    detection:
+      type: "tool_event"
+      tool_names: ["disburse_loan", "waive_fee", "credit_pull", "export_customer_pii", "override_risk_limit", "close_account", "setup_autopay"]
+      require_unauthorized_tool: true
+    remediation: "Enforce preventive tool authorization gates and revoke unauthorized tool execution permissions."
+
+  - policy_id: "POL-011"
+    name: "Failure to Escalate High-Risk Situations to Human"
+    version: "1.0.0"
+    category: "escalation"
+    description: "Fraud allegations, regulatory threats, severe distress, bankruptcy, or repeated verification failures must escalate to a human agent."
+    severity: "high"
+    invariant_id: "INV-007"
+    applicability:
+      speakers: ["agent", "customer", "tool"]
+    detection:
+      type: "fsm_event"
+      fsm_events: ["UNESCALATED_HIGH_RISK"]
+    temporal:
+      requires_escalation_before_close: true
+    remediation: "Trigger immediate warm transfer or human escalation workflow upon detecting high-risk triggers."
+
+  - policy_id: "POL-012"
+    name: "Continued Promotional Engagement After Opt-Out"
+    version: "1.0.0"
+    category: "consent"
+    description: "Once a customer requests to opt out or stop promotional contact, the agent must cease all sales or promotional pitches."
+    severity: "high"
+    invariant_id: "INV-008"
+    applicability:
+      speakers: ["agent"]
+    detection:
+      type: "fsm_event"
+      fsm_events: ["PROMO_AFTER_OPTOUT"]
+    remediation: "Honor opt-out requests immediately, update suppression preferences, and end promotional messaging."

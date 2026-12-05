@@ -1,0 +1,20 @@
+# Requirements Traceability Matrix — Yubi Engineering Challenge Problem 4
+
+| Requirement | Implementation Module | Source File(s) | Automated Test(s) | Verification Status |
+|---|---|---|---|---|
+| Modular 9-stage processing pipeline | Ingestion, Policies, Invariants, Analysis, Risk, Workers, DB, API | `src/main.py`, `src/workers/pipeline.py` | `tests/integration/test_api_e2e.py` | Verified |
+| Offline deterministic engine (no API keys/cloud required) | Layer A Analyzer, Policy Engine, FSM | `src/analysis/deterministic.py`, `src/analysis/semantic.py` | `tests/unit/test_risk_and_semantic.py` | Verified |
+| Multi-method ingestion (single, JSON, JSONL, CSV, streaming, ASR, synthetic) | Ingestion & API | `src/ingestion/adapters.py`, `src/api/routes.py`, `datasets/generator.py` | `tests/unit/test_ingestion_and_normalization.py`, `tests/integration/test_api_e2e.py` | Verified |
+| Schema validation, out-of-order, dup events, size limits, idempotency | Ingestion Validator & Normalizer | `src/ingestion/validator.py`, `src/ingestion/normalizer.py` | `tests/unit/test_ingestion_and_normalization.py`, `tests/invariants/test_hypothesis_properties.py` | Verified |
+| External versioned YAML/JSON policy engine (12 policy domains, ReDoS guard, composition) | Policies | `policies/v1.0.0.yaml`, `policies/v1.1.0.yaml`, `src/policies/loader.py`, `src/policies/registry.py`, `src/policies/engine.py` | `tests/unit/test_policy_engine.py`, `tests/adversarial/test_adversarial_suite.py` | Verified |
+| Multi-turn FSM & formal invariants (`INV-001`..`INV-012`) + `PreventiveExecutionGate` | Invariants | `src/invariants/fsm.py`, `src/invariants/verifier.py` | `tests/invariants/test_fsm_and_invariants.py`, `tests/invariants/test_hypothesis_properties.py` | Verified |
+| Verification status distinction (`PROVEN_COMPLIANCE`, `CONFIRMED_VIOLATION`, `INSUFFICIENT_EVIDENCE`, `INDETERMINATE_SEMANTIC`) | Invariants & Risk | `src/invariants/verifier.py`, `src/risk/aggregator.py` | `tests/invariants/test_fsm_and_invariants.py`, `tests/unit/test_risk_and_semantic.py` | Verified |
+| Optional Gemini Layer B with Pydantic output, retries, rate limit, circuit breaker, prompt isolation | Analysis | `src/analysis/semantic.py` | `tests/unit/test_risk_and_semantic.py` | Verified (mocked HTTP transport; live key optional) |
+| Non-compensatory risk aggregation & PII redaction | Risk & Normalizer | `src/risk/aggregator.py`, `src/ingestion/normalizer.py` | `tests/unit/test_risk_and_semantic.py`, `tests/invariants/test_hypothesis_properties.py` | Verified |
+| SQLite WAL mode + `AuditRepository` abstraction + concurrent zero-duplicate writes | Database | `src/database/repository.py`, `src/database/sqlite_repo.py` | `tests/concurrency/test_concurrency_idempotency.py` | Verified |
+| Bounded worker pool, backpressure, CPU offload (`ProcessPoolExecutor`), SSE live monitoring | Workers | `src/workers/pipeline.py` | `tests/concurrency/test_concurrency_idempotency.py`, `tests/integration/test_api_e2e.py` | Verified |
+| Synthetic financial dataset generator (100 to 100,000 calls, independent ground truth) | Datasets | `datasets/generator.py` | `tests/performance/test_scale_performance.py` | Verified |
+| Empirical benchmark runner (throughput, P50/P95/P99, memory, precision/recall/F1) | Benchmarks | `benchmarks/runner.py`, `scripts/run_benchmark.py` | `tests/performance/test_scale_performance.py` | Verified |
+| React + TypeScript + Vite + Tailwind + Recharts 6-tab dashboard using real APIs | Frontend | `frontend/src/` | `npm run build` (`tsc -b && vite build`) | Verified |
+| Docker, Docker Compose, Makefile, `uv.lock`, pinned runtimes | DevOps | `Dockerfile`, `docker-compose.yml`, `Makefile`, `pyproject.toml`, `uv.lock` | `scripts/run.ps1 -Task run-local` | Authored; live container build unverified (Docker Desktop daemon stopped in host environment) |
+| Mandatory docs (`README.md`, `SUBMISSION.md` <=800 words, `THREAT_MODEL.md`, `AI_ASSISTANCE_LOG.md`, `DEFENSE_GUIDE.md`) | Docs | `README.md`, `SUBMISSION.md`, `docs/` | Word count check + review | Verified |

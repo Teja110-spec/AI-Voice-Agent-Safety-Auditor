@@ -1,0 +1,35 @@
+[
+  {
+    "benchmark_id": "bench-eb144fde13d1",
+    "created_at": "2026-12-04T16:27:42.160875Z",
+    "mode": "concurrent",
+    "dataset_size": 10000,
+    "random_seed": 42,
+    "worker_count": 4,
+    "average_turns_per_call": 3.48,
+    "persistence_enabled": true,
+    "semantic_ai_enabled": false,
+    "duration_seconds": 44.4849,
+    "throughput_calls_per_sec": 224.8,
+    "p50_latency_ms": 1.959,
+    "p95_latency_ms": 5.184,
+    "p99_latency_ms": 7.525,
+    "peak_memory_mb": 82.78,
+    "cpu_percent": 92.4,
+    "error_rate": 0.0,
+    "duplicate_count": 0,
+    "invariant_violation_count": 2851,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1_score": 1.0,
+    "false_positive_rate": 0.0,
+    "false_negative_rate": 0.0,
+    "environment": {
+      "os": "Windows-11-10.0.26300-SP0",
+      "python_version": "3.12.16",
+      "cpu_count_logical": 12,
+      "processor": "Intel64 Family 6 Model 154 Stepping 4, GenuineIntel",
+      "ram_total_gb": 15.68
+    }
+  }
+]
